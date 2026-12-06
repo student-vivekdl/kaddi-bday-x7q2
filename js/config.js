@@ -973,11 +973,11 @@ window.BIRTHDAY_CONFIG = {
   // 26. EXTRA — TIME-AWARE GREETING
   // --------------------------------------------------------------------------
   timeGreeting: {
-    enabled: true, // EDIT ME (set false to hide greeting line)
+    enabled: false, // EDIT ME (set true to show greeting line)
     afterMidnight: "Still awake? Good, I'm here 🌙", // 00:00 – 04:59 // EDIT ME
     morning: "Good morning, birthday girl ☀️",      // 05:00 – 11:59 // EDIT ME
     afternoon: "Good afternoon, my sunshine ✨",    // 12:00 – 16:59 // EDIT ME
-    evening: "Good evening, gorgeous 💖"             // 17:00 – 23:59 // EDIT ME
+    evening: ""                                      // 17:00 – 23:59 // EDIT ME
   },
 
   // --------------------------------------------------------------------------
