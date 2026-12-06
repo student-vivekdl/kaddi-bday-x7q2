@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Password Hash Generator</title>
+  <style>
+    :root {
+      --bg: #090d1a;
+      --card: rgba(20, 26, 48, 0.86);
+      --blush: #f4a7bb;
+      --gold: #ebd095;
+      --text: #fff5f8;
+      --muted: #b9aec9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1b2144, var(--bg) 70%);
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      padding: 30px 26px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid rgba(235, 208, 149, 0.3);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 8px; color: var(--blush); font-size: 1.6rem; }
+    p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 167, 187, 0.35);
+      background: rgba(9, 13, 26, 0.8);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    button {
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 0;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #e66b8c, #cfa85c);
+      color: #fff;
+    }
+    .output {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(235, 208, 149, 0.25);
+      word-break: break-all;
+      font-family: ui-monospace, monospace;
+      font-size: 0.86rem;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🔐 Secret Gate Hash Generator</h1>
+    <p>
+      Enter your chosen secret word below. It is automatically trimmed and lowercased so the gate
+      matches case-insensitively, then converted to a SHA-256 hash for <code>js/config.js</code>.
+    </p>
+    <label for="pw-input" style="display:block; margin-bottom:6px; font-size:0.88rem;">Secret word</label>
+    <input id="pw-input" type="text" placeholder="e.g. NiVi" value="NiVi" />
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="gen-btn" type="button">Generate Hash</button>
+      <button id="copy-btn" type="button" style="background:rgba(255,255,255,0.12);">Copy Hash</button>
+    </div>
+    <div class="output" id="hash-out">Hash will appear here...</div>
+  </main>
+
+  <script>
+    const input = document.getElementById("pw-input");
+    const out = document.getElementById("hash-out");
+
+    async function computeHash(str) {
+      const normalized = str.trim().toLowerCase();
+      const data = new TextEncoder().encode(normalized);
+      if (window.crypto?.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      throw new Error("Open via localhost or HTTPS for Web Crypto API.");
+    }
+
+    async function update() {
+      try {
+        const hash = await computeHash(input.value);
+        out.textContent = hash;
+        out.dataset.hash = hash;
+      } catch (e) {
+        out.textContent = e.message;
+      }
+    }
+
+    document.getElementById("gen-btn").addEventListener("click", update);
+    input.addEventListener("input", update);
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      if (!out.dataset.hash) return;
+      await navigator.clipboard.writeText(out.dataset.hash);
+      document.getElementById("copy-btn").textContent = "Copied ✓";
+      setTimeout(() => (document.getElementById("copy-btn").textContent = "Copy Hash"), 1500);
+    });
+    update();
+  </script>
+</body>
+</html>

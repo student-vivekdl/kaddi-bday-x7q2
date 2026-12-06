@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Gift Box QR Card Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #090d1a;
+      --blush: #f4a7bb;
+      --gold: #ebd095;
+      --text: #fff5f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1b2144, var(--bg) 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+    .controls {
+      width: 100%;
+      max-width: 560px;
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(20, 26, 48, 0.88);
+      border: 1px solid rgba(235, 208, 149, 0.3);
+    }
+    h1 { margin: 0 0 8px; color: var(--blush); font-size: 1.5rem; }
+    label { display: block; margin: 12px 0 6px; font-size: 0.88rem; color: var(--gold); }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 167, 187, 0.32);
+      background: rgba(8, 11, 24, 0.85);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 0;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #e66b8c, #cfa85c);
+      color: #fff;
+    }
+    .btn-alt { background: rgba(255, 255, 255, 0.12); color: var(--gold); border: 1px solid rgba(235, 208, 149, 0.35); }
+
+    /* Printable Gift Card */
+    .gift-card {
+      width: 340px;
+      padding: 28px 24px;
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(160deg, #161b36 0%, #0d1022 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+    .gift-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .gift-title {
+      margin: 8px 0 6px;
+      font-family: Georgia, serif;
+      font-size: 1.8rem;
+      color: var(--blush);
+    }
+    .gift-sub {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: #e4d9ec;
+    }
+    .qr-box {
+      display: inline-block;
+      padding: 14px;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    .gift-hint {
+      margin: 16px 0 0;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none !important; }
+      .gift-card {
+        box-shadow: none;
+        border: 2px solid #cfa85c;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="controls">
+    <h1>💌 Printable Gift Box QR Card</h1>
+    <p style="margin:0; color:#cfc6dd; font-size:0.92rem;">
+      Paste your deployed Netlify Drop or GitHub Pages URL below to generate a scannable QR code and printable card.
+    </p>
+    <label for="url-input">Deployed Surprise URL</label>
+    <input id="url-input" type="url" value="https://your-secret-birthday-link.netlify.app" />
+
+    <label for="card-note">Card Subtitle</label>
+    <input id="card-note" type="text" value="For ಕಡ್ಡಿ — open with your camera & headphones 🎧" />
+
+    <div class="btn-row">
+      <button id="generate-btn" type="button">Generate QR</button>
+      <button id="download-btn" type="button" class="btn-alt">Download QR PNG</button>
+      <button id="print-btn" type="button" class="btn-alt">Print Card 🖨️</button>
+    </div>
+  </section>
+
+  <article class="gift-card">
+    <div class="gift-badge">Made With Love</div>
+    <h2 class="gift-title">Scan me 💌</h2>
+    <p class="gift-sub" id="card-note-preview">For ಕಡ್ಡಿ — open with your camera & headphones 🎧</p>
+    <div class="qr-box" id="qr-container"></div>
+    <p class="gift-hint">Secret Hint: Half my name + half yours 😉</p>
+  </article>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const urlInput = document.getElementById("url-input");
+      const noteInput = document.getElementById("card-note");
+      const notePreview = document.getElementById("card-note-preview");
+      const qrContainer = document.getElementById("qr-container");
+
+      function renderQR() {
+        notePreview.textContent = noteInput.value;
+        qrContainer.innerHTML = "";
+        if (typeof QRCode === "undefined") {
+          qrContainer.textContent = "Connect to internet to load QRCode.js CDN.";
+          return;
+        }
+        new QRCode(qrContainer, {
+          text: urlInput.value.trim() || "https://example.com",
+          width: 180,
+          height: 180,
+          colorDark: "#090d1a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      document.getElementById("generate-btn").addEventListener("click", renderQR);
+      noteInput.addEventListener("input", () => (notePreview.textContent = noteInput.value));
+      document.getElementById("print-btn").addEventListener("click", () => window.print());
+      document.getElementById("download-btn").addEventListener("click", () => {
+        const img = qrContainer.querySelector("img");
+        const canvas = qrContainer.querySelector("canvas");
+        const dataUrl = canvas ? canvas.toDataURL("image/png") : img?.src;
+        if (!dataUrl) return;
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "birthday-surprise-qr.png";
+        a.click();
+      });
+
+      renderQR();
+    });
+  </script>
+</body>
+</html>
